@@ -81,4 +81,64 @@ class ItemDonationTest extends TestCase
     $this->assertDatabaseCount('items', 0);
     $this->assertCount(0, Storage::disk('local')->allFiles());
 }
+
+    public function test_only_moderators_can_review_a_pending_donation(): void
+{
+    Storage::fake('local');
+
+    $student = User::factory()->create(['role' => 'student']);
+    $moderator = User::factory()->create(['role' => 'moderator']);
+
+    $this->actingAs($student)->post('/items', [
+        'title' => 'Kettle',
+        'description' => 'An electric kettle.',
+        'photo' => UploadedFile::fake()->image('kettle.jpg'),
+    ])->assertSessionHasNoErrors();
+
+    $item = Item::query()->sole();
+
+    $reviewUrl = route('moderation.review', ['item' => $item]);
+    $photoUrl = route('moderation.photo', ['item' => $item]);
+
+    $this->get(route('moderation.index'))->assertForbidden();
+    $this->get($photoUrl)->assertForbidden();
+
+    $this->patch($reviewUrl, [
+        'status' => 'approved',
+    ])->assertForbidden();
+
+    $this->patch($reviewUrl, [
+        'status' => 'rejected',
+    ])->assertForbidden();
+
+    $this->assertDatabaseHas('items', [
+        'id' => $item->id,
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($moderator)
+        ->get(route('moderation.index'))
+        ->assertOk()
+        ->assertSeeText('Kettle');
+
+    $this->get($photoUrl)->assertOk();
+
+    $this->patch($reviewUrl, [
+        'status' => 'approved',
+    ])->assertRedirect(route('moderation.index'));
+
+    $this->assertDatabaseHas('items', [
+        'id' => $item->id,
+        'status' => 'approved',
+    ]);
+
+    $this->patch($reviewUrl, [
+        'status' => 'rejected',
+    ])->assertStatus(409);
+
+    $this->assertDatabaseHas('items', [
+        'id' => $item->id,
+        'status' => 'approved',
+    ]);
+}
 }

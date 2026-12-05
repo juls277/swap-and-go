@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ItemModerationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -18,3 +19,14 @@ Route::get('/items/create', [ItemController::class, 'create'])
 Route::post('/items', [ItemController::class,'store'])
     ->middleware('auth')
     ->name('items.store');
+
+Route::get('/moderator/items', [ItemModerationController::class, 'index'])
+    ->middleware('auth', 'can:moderator')
+    ->name('moderation.index');
+
+Route::get('/moderator/items/{item}/photo', [ItemModerationController::class, 'photo'])
+    ->middleware(['auth', 'can:moderator'])
+    ->name('moderation.photo');
+Route::patch('/moderator/items/{item}/review', [ItemModerationController::class, 'review'])
+    ->middleware(['auth', 'can:moderator'])
+    ->name('moderation.review');

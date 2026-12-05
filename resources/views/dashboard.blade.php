@@ -18,6 +18,11 @@
 
             <button type="submit">Log out</button>
         </form>
+        @can('moderator')
+        <p>
+        <a href="{{ route('moderation.index') }}">Review donations</a>
+        </p>
+        @endcan
     </main>
 </body>
 </html>
