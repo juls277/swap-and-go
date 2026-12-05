@@ -7,11 +7,37 @@ use Illuminate\View\View;
 use App\Models\Item;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class ItemController extends Controller
-{
-   public function create(): View {
+{  
+
+
+    public function index(): View {
+        $items = Item::query()
+            ->where('status', 'approved')
+            ->latest()
+            ->paginate(10);
+        return view('items.index', ['items' => $items]);
+    }
+
+    public function photo(Item $item): StreamedResponse
+    {
+    abort_unless($item->status === 'approved', 404);
+
+    $disk = Storage::disk('local');
+
+    abort_unless($disk->exists($item->photo_path), 404);
+
+    return $disk->response($item->photo_path, null, [
+        'Cache-Control' => 'private, no-store',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
+    }
+
+
+    public function create(): View {
     return view('items.create');
    }
 

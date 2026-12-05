@@ -23,6 +23,9 @@
         <a href="{{ route('moderation.index') }}">Review donations</a>
         </p>
         @endcan
+        <p>
+            <a href="{{ route('items.index') }}">Browse donations</a>
+            </p>
     </main>
 </body>
 </html>

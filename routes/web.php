@@ -27,6 +27,12 @@ Route::get('/moderator/items', [ItemModerationController::class, 'index'])
 Route::get('/moderator/items/{item}/photo', [ItemModerationController::class, 'photo'])
     ->middleware(['auth', 'can:moderator'])
     ->name('moderation.photo');
+
 Route::patch('/moderator/items/{item}/review', [ItemModerationController::class, 'review'])
     ->middleware(['auth', 'can:moderator'])
     ->name('moderation.review');
+
+Route::get('/items', [ItemController::class, 'index'])
+    ->name('items.index');
+Route::get('/items/{item}/photo', [ItemController::class, 'photo'])
+    ->name('items.photo');
