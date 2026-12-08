@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 class Booking extends Model
 {
@@ -23,5 +25,13 @@ class Booking extends Model
     return [
         'expires_at' => 'datetime',
     ];
+    }
+
+    #[Scope]
+    protected function current(Builder $query): void
+    {
+        $query
+            ->where('status','active')
+            ->where('expires_at', '>', now());
     }
 }

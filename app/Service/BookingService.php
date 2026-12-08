@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Service;
+
+use App\Models\Item;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
+use App\Models\Booking;
+use Illuminate\Support\Facades\DB;
+
+class BookingService
+
+{   public function book(User $user, Item $item): Booking
+    {
+        return DB::transaction(function () use ($user, $item): Booking{
+            //retrieve and lock user and item
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->id);
+            $lockedItem = Item::query()
+                ->lockForUpdate()
+                ->findOrFail($item->id);
+            //check conditions
+            $this->ensureCanBook($lockedUser, $lockedItem);
+
+            $booking = new Booking();
+            $booking->user_id = $lockedUser->id;
+            $booking->item_id = $lockedItem->id;
+            $booking->status = 'active';
+            $booking->expires_at = now()->addHours(72);
+            $booking->save();
+
+            return $booking;
+
+        });
+    }
+    private function ensureCanBook(User $user, Item $item): void
+    {
+        if ($item->status !== 'approved') {
+            throw ValidationException::withMessages([
+                'booking' => 'This item is not approved for booking.',
+            ]);
+        }
+
+        if ($item->bookings()->where('status', 'collected')->exists()) {
+            throw ValidationException::withMessages([
+                'booking' => 'This item has already been collected.',
+            ]);
+        }
+
+        if ($item->bookings()->current()->exists()) {
+            throw ValidationException::withMessages([
+                'booking' => 'This item is already reserved.',
+            ]);
+        }
+
+        if ($user->bookings()->current()->count() >= 3) {
+            throw ValidationException::withMessages([
+                'booking' => 'You already have three current bookings.',
+            ]);
+        }
+    }
+}
