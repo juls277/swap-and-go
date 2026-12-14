@@ -9,6 +9,14 @@
     <main>
         <h1>Browse donations</h1>
 
+        @if (session('success'))
+            <p role="status">{{ session('success') }}</p>
+        @endif
+
+        @error('booking')
+            <p role="alert">{{ $message }}</p>
+        @enderror
+
         @forelse ($items as $item)
             <article>
                 <h2>{{ $item->title }}</h2>
@@ -18,6 +26,25 @@
                     loading="lazy"
                     >
                 <p>{{ $item->description }}</p>
+
+                @if ($item->is_collected)
+                    <p>Collected</p>
+                @elseif ($item->is_reserved)
+                    <p>Reserved</p>
+                @else
+                    <p>Available</p>
+
+                    @auth
+                        <form method="POST"
+                              action="{{ route('bookings.store', ['item' => $item]) }}">
+                            @csrf
+
+                            <button type="submit">Book this item</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}">Log in to book</a>
+                    @endauth
+                @endif
             </article>
             <hr>
         @empty

@@ -26,6 +26,9 @@
         <p>
             <a href="{{ route('items.index') }}">Browse donations</a>
             </p>
+        <p>
+    <a href="{{ route('bookings.index') }}">My bookings</a>
+</p>
     </main>
 </body>
 </html>

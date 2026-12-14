@@ -7,20 +7,31 @@ use Illuminate\View\View;
 use App\Models\Item;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class ItemController extends Controller
 {  
 
+    public function index(): View
+    {
+    $items = Item::query()
+        ->where('status', 'approved')
+        ->withExists([
+            'bookings as is_reserved' => function (Builder $query): void {
+                $query->current();
+            },
+            'bookings as is_collected' => function (Builder $query): void {
+                $query->where('status', 'collected');
+            },
+        ])
+        ->latest()
+        ->paginate(10);
 
-    public function index(): View {
-        $items = Item::query()
-            ->where('status', 'approved')
-            ->latest()
-            ->paginate(10);
-        return view('items.index', ['items' => $items]);
+    return view('items.index', ['items' => $items]);
     }
+    
 
     public function photo(Item $item): StreamedResponse
     {

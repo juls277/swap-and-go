@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Validation\ValidationException;
 use App\Models\Booking;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class BookingService
 
@@ -32,6 +33,34 @@ class BookingService
 
             return $booking;
 
+        });
+    }
+
+    public function cancel(User $user, Booking $booking): void 
+    {
+        DB::transaction(function () use ($user, $booking): void {
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->id);
+            Item::query()
+                ->lockForUpdate()
+                ->FindOrFail($booking->item_id);
+            $lockedBooking = Booking::query()
+                ->lockForUpdate()
+                ->findOrFail($booking->id);
+            Gate::forUser($lockedUser)
+                ->authorize('cancel', $lockedBooking);
+            if (
+            $lockedBooking->status !== 'active'
+            || $lockedBooking->expires_at->lte(now())
+        ) {
+            throw ValidationException::withMessages([
+                'booking' => 'This booking is no longer active.',
+            ]);
+        }
+
+        $lockedBooking->status = 'cancelled';
+        $lockedBooking->save();
         });
     }
     private function ensureCanBook(User $user, Item $item): void

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ItemModerationController;
+use App\Http\Controllers\BookingController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -36,3 +37,15 @@ Route::get('/items', [ItemController::class, 'index'])
     ->name('items.index');
 Route::get('/items/{item}/photo', [ItemController::class, 'photo'])
     ->name('items.photo');
+
+Route::post('/items/{item}/bookings', [BookingController::class, 'store'])
+    ->middleware('auth')
+    ->name('bookings.store');
+
+Route::get('/bookings', [BookingController::class, 'index'])
+    ->middleware('auth')
+    ->name('bookings.index');
+
+Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+    ->middleware('auth')
+    ->name('bookings.cancel');
