@@ -11,4 +11,9 @@ class BookingPolicy
     {
         return $user->id === $booking->user_id;
     }
+
+    public function giveout_item(User $user, Booking $booking): bool
+    {
+        return $user->role ==='moderator';
+    }
 }

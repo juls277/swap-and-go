@@ -22,10 +22,11 @@ class ItemController extends Controller
             'bookings as is_reserved' => function (Builder $query): void {
                 $query->current();
             },
-            'bookings as is_collected' => function (Builder $query): void {
-                $query->where('status', 'collected');
-            },
+            
         ])
+        ->whereDoesntHave('bookings', function (Builder $query): void {
+        $query->where('status', 'collected');
+        })
         ->latest()
         ->paginate(10);
 

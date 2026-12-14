@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ItemModerationController;
 use App\Http\Controllers\BookingController;
-
+use App\Http\Controllers\BookingPickupController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -49,3 +49,10 @@ Route::get('/bookings', [BookingController::class, 'index'])
 Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
     ->middleware('auth')
     ->name('bookings.cancel');
+Route::get('/moderator/bookings', [BookingPickupController::class, 'index'])
+    ->middleware(['auth', 'can:moderator'])
+    ->name('moderation.bookings.index');
+
+Route::patch('/moderator/bookings/{booking}/pickup', [BookingPickupController::class, 'confirm'])
+    ->middleware(['auth', 'can:moderator'])
+    ->name('moderation.bookings.confirm');

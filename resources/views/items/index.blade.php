@@ -27,10 +27,9 @@
                     >
                 <p>{{ $item->description }}</p>
 
-                @if ($item->is_collected)
-                    <p>Collected</p>
-                @elseif ($item->is_reserved)
-                    <p>Reserved</p>
+                @if ($item->is_reserved)
+                <p>Reserved</p>
+                
                 @else
                     <p>Available</p>
 

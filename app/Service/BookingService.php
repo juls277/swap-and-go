@@ -11,7 +11,36 @@ use Illuminate\Support\Facades\Gate;
 
 class BookingService
 
-{   public function book(User $user, Item $item): Booking
+{   public function release(User $moderator, Booking $booking): void{
+         DB::transaction(function () use ($moderator, $booking):void{
+            $lockedOwner = User::query()
+                ->lockForUpdate()
+                ->findOrFail($booking->user_id);
+            $lockedItem = Item::query()
+                ->lockForUpdate()
+                ->findOrFail($booking->item_id);
+            $lockedBooking = Booking::query()
+                ->lockForUpdate()
+                ->findOrFail($booking->id);
+            if (
+            $lockedBooking->status !== 'active'
+            || $lockedBooking->expires_at->lte(now())) {
+            throw ValidationException::withMessages([
+                'booking' => 'This booking is no longer active.',
+            ]);
+        }
+
+            Gate::forUser($moderator)
+                ->authorize('giveout_item', $lockedBooking);
+            $lockedBooking->status='collected';
+            $lockedBooking->save();
+        });
+}
+    
+
+
+
+    public function book(User $user, Item $item): Booking
     {
         return DB::transaction(function () use ($user, $item): Booking{
             //retrieve and lock user and item
