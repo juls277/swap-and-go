@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Service\BookingService;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 class BookingPickupController extends Controller
@@ -27,11 +27,12 @@ class BookingPickupController extends Controller
         Request $request,
         Booking $booking,
         BookingService $bookingService
-    ): RedirectResponse {
+    ): JsonResponse {
         $bookingService->release($request->user(), $booking);
 
-        return redirect()
-            ->route('moderation.bookings.index')
-            ->with('success', 'Pickup confirmed.');
+        return response()->json([
+            'message' => 'Pickup confirmed.',
+            'status' => 'collected',
+        ]);
     }
 }

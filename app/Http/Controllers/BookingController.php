@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use App\Service\BookingService;
 use App\Models\Booking;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -13,11 +13,14 @@ use Illuminate\View\View;
 class BookingController extends Controller
 
 {
-    public function cancel(Request $request, Booking $booking, BookingService $bookingService):Redirectresponse{
+    public function cancel(Request $request, Booking $booking, BookingService $bookingService): JsonResponse
+    {
         $bookingService->cancel($request->user(), $booking);
-        return redirect()
-            ->route('bookings.index')
-            ->with('success','Your booking was cancelled.');
+
+        return response()->json([
+            'message' => 'Your booking was cancelled.',
+            'status' => 'cancelled',
+        ]);
     }
     public function index(Request $request): View
     {
@@ -32,11 +35,12 @@ class BookingController extends Controller
         Request $request,
         Item $item,
         BookingService $bookingService
-    ): RedirectResponse {
-        $bookingService->book($request->user(), $item);
+    ): JsonResponse {
+        $booking = $bookingService->book($request->user(), $item);
 
-        return redirect()
-            ->route('items.index')
-            ->with('success', 'Item reserved. Please collect it within 3 days.');
+        return response()->json([
+            'message' => 'Item reserved. Please collect it within 3 days.',
+            'status' => $booking->status,
+        ]);
     }
 }
