@@ -3,18 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Review donations | Swap & Go</title>
+    @vite('resources/js/app.js')
 </head>
 <body>
     <main>
         <h1>Pending donations</h1>
-            @if (session('success'))
-            <p role="status">{{ session('success') }}</p>
-            @endif
-
-            @error('status')
-            <p role="alert">{{ $message }}</p>
-            @enderror
 
         @forelse ($items as $item)
             <article>
@@ -26,20 +21,13 @@
                 >
                 <p>{{ $item->description }}</p>
                 <p>Donated by: {{ $item->user->name }}</p>
+                <p data-review-status>Status: Pending</p>
 
-                <form method="POST" action="{{ route('moderation.review', ['item' => $item]) }}">
-
-                @csrf
-                @method('PATCH')
-
-                <button type="submit" name="status" value="approved">
-                    Approve
-                </button>
-
-                <button type="submit" name="status" value="rejected">
-                Reject
-                </button>
-            </form>
+                <div data-review-actions data-review-url="{{ route('moderation.review', ['item' => $item]) }}">
+                    <button type="button" value="approved">Approve</button>
+                    <button type="button" value="rejected">Reject</button>
+                </div>
+                <p data-review-message role="status" aria-atomic="true"></p>
             </article>
             <hr>
         @empty

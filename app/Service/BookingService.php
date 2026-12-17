@@ -99,7 +99,7 @@ class BookingService
                 'booking' => 'This item is not approved for booking.',
             ]);
         }
-
+    //actually i yhink i need to remove this
         if ($item->bookings()->where('status', 'collected')->exists()) {
             throw ValidationException::withMessages([
                 'booking' => 'This item has already been collected.',

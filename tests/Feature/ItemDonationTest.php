@@ -125,7 +125,7 @@ class ItemDonationTest extends TestCase
 
     $this->patch($reviewUrl, [
         'status' => 'approved',
-    ])->assertRedirect(route('moderation.index'));
+    ])->assertOk()->assertJsonPath('status', 'approved');
 
     $this->assertDatabaseHas('items', [
         'id' => $item->id,

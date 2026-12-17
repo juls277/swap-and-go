@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Models\Item;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 
 class ItemModerationController extends Controller
@@ -33,7 +33,7 @@ class ItemModerationController extends Controller
     ]);
 }
 
-    public function review(Request $request, Item $item):RedirectResponse
+    public function review(Request $request, Item $item): JsonResponse
     {
         $validated = $request-> validate([
             'status' => ['required', 'in:approved,rejected']
@@ -45,8 +45,9 @@ class ItemModerationController extends Controller
             ->update(['status' => $validated['status']]);
         abort_if($updated === 0, 409, 'This item has already been reviewed.');
 
-        return redirect()
-            ->route('moderation.index')
-            ->with('success', 'The review decision was saved.');
+        return response()->json([
+            'message' => 'The review decision was saved.',
+            'status' => $validated['status'],
+        ]);
     }
 }

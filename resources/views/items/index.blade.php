@@ -3,19 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Browse donations | Swap & Go</title>
+    @vite('resources/js/app.js')
 </head>
 <body>
     <main>
         <h1>Browse donations</h1>
-
-        @if (session('success'))
-            <p role="status">{{ session('success') }}</p>
-        @endif
-
-        @error('booking')
-            <p role="alert">{{ $message }}</p>
-        @enderror
 
         @forelse ($items as $item)
             <article>
@@ -31,15 +25,15 @@
                 <p>Reserved</p>
                 
                 @else
-                    <p>Available</p>
+                    <p data-booking-status>Available</p>
 
                     @auth
-                        <form method="POST"
-                              action="{{ route('bookings.store', ['item' => $item]) }}">
-                            @csrf
-
-                            <button type="submit">Book this item</button>
-                        </form>
+                        <button type="button"
+                                data-booking-action="reserve"
+                                data-booking-url="{{ route('bookings.store', ['item' => $item]) }}">
+                            Book this item
+                        </button>
+                        <p data-booking-message role="status" aria-atomic="true"></p>
                     @else
                         <a href="{{ route('login') }}">Log in to book</a>
                     @endauth

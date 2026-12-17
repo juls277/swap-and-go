@@ -35,6 +35,7 @@ Route::patch('/moderator/items/{item}/review', [ItemModerationController::class,
 
 Route::get('/items', [ItemController::class, 'index'])
     ->name('items.index');
+    
 Route::get('/items/{item}/photo', [ItemController::class, 'photo'])
     ->name('items.photo');
 
