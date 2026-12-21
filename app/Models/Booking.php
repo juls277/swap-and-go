@@ -24,6 +24,7 @@ class Booking extends Model
     {
     return [
         'expires_at' => 'datetime',
+        'pickup_reminder_sent_at' => 'datetime',
     ];
     }
 

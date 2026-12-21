@@ -11,6 +11,7 @@
         <h1>Dashboard</h1>
 
         <p>Signed in as {{ auth()->user()->name }}</p>
+        <p><a href="{{ route('calendar.index') }}">Calendar and news</a></p>
         <p><a href="{{ route('items.create') }}">Donate an item</a> </p>
 
         <form method="POST" action="{{ route('logout') }}">

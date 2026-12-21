@@ -5,6 +5,10 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ItemModerationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingPickupController;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventApplicationController;
+use App\Http\Controllers\NewsPostController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -57,3 +61,11 @@ Route::get('/moderator/bookings', [BookingPickupController::class, 'index'])
 Route::patch('/moderator/bookings/{booking}/pickup', [BookingPickupController::class, 'confirm'])
     ->middleware(['auth', 'can:moderator'])
     ->name('moderation.bookings.confirm');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/{event}/apply', [EventApplicationController::class, 'create'])->name('event-applications.create');
+    Route::post('/events/{event}/applications', [EventApplicationController::class, 'store'])->name('event-applications.store');
+    Route::get('/news/{newsPost}', [NewsPostController::class, 'show'])->name('news.show');
+});
